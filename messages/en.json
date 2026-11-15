@@ -111,7 +111,8 @@
           "title": "Final Warning!",
           "description": "This is your last chance. Once you decrease, there's no going back. Are you absolutely, positively, 100% certain?",
           "confirm": "Actually, Cancel This",
-          "cancel": "Yes, Decrease It"
+          "cancel": "Yes, Decrease It",
+          "waiting": "Yes, Decrease It ({seconds}s)"
         }
       }
     },

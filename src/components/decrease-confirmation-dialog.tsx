@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -11,23 +11,50 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { useTranslations } from 'next-intl';
+import { DecreaseConfirmationDefaults } from '@/lib/shared/decrease-confirmation';
 
 interface DecreaseConfirmationDialogProps {
   open: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Seconds the final confirmation stays locked. 0 unlocks it immediately. */
+  delaySeconds?: number;
 }
 
 export function DecreaseConfirmationDialog({
   open,
   onConfirm,
   onCancel,
+  delaySeconds = DecreaseConfirmationDefaults.delaySeconds,
 }: DecreaseConfirmationDialogProps) {
   const t = useTranslations('pages.beerLog.decreaseConfirmation');
   const [step, setStep] = useState(1);
+  // The last step is locked for a moment so the decision cannot be clicked
+  // through. The deadline is set when that step opens; cancelling stays
+  // available the whole time.
+  const [deadline, setDeadline] = useState<number | null>(null);
+  const [remaining, setRemaining] = useState(0);
+
+  useEffect(() => {
+    if (deadline === null) return;
+
+    const tick = setInterval(() => {
+      // Measured against the clock rather than counted down, so a backgrounded
+      // tab cannot leave the button locked.
+      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+
+      setRemaining(left);
+
+      if (left === 0) clearInterval(tick);
+    }, 250);
+
+    return () => clearInterval(tick);
+  }, [deadline]);
 
   const handleClose = () => {
     setStep(1);
+    setDeadline(null);
+    setRemaining(0);
     onCancel();
   };
 
@@ -37,6 +64,8 @@ export function DecreaseConfirmationDialog({
 
   const handleStep2Cancel = () => {
     setStep(3);
+    setDeadline(Date.now() + delaySeconds * 1000);
+    setRemaining(delaySeconds);
   };
 
   const handleStep2Confirm = () => {
@@ -47,6 +76,8 @@ export function DecreaseConfirmationDialog({
   const handleStep3Cancel = () => {
     // "Yes, Decrease It" actually confirms
     setStep(1);
+    setDeadline(null);
+    setRemaining(0);
     onConfirm();
   };
 
@@ -101,8 +132,8 @@ export function DecreaseConfirmationDialog({
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <Button variant="secondary" onClick={handleStep3Cancel}>
-                {t('step3.cancel')}
+              <Button variant="secondary" onClick={handleStep3Cancel} disabled={remaining > 0}>
+                {remaining > 0 ? t('step3.waiting', { seconds: remaining }) : t('step3.cancel')}
               </Button>
               <Button variant="default" onClick={handleStep3Confirm}>
                 {t('step3.confirm')}

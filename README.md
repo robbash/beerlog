@@ -80,6 +80,15 @@ is actually due, so calling it more often than the reminder interval is safe.
 
 `APP_BASE_URL` must be set for the links in the emails to work.
 
+## Decreasing a drink count
+
+Lowering your own count walks through three confirmations, and the final one
+stays locked for `DECREASE_CONFIRM_DELAY_SECONDS` (default 30) before it can be
+clicked. Cancelling works throughout. Set it to `0` to remove the wait.
+
+The value is read on the server and passed to the dialog, so it can be changed
+per deployment without rebuilding the image.
+
 ## Building
 
 ```

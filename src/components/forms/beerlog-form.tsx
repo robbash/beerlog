@@ -30,10 +30,12 @@ interface Props {
   userId?: number;
   users?: User[];
   lockDate?: boolean;
+  /** Seconds the last decrease confirmation stays locked; read from the env on the server. */
+  decreaseDelaySeconds?: number;
 }
 
 export function BeerLogForm(props: Props) {
-  const { id, date, quantity = 1, userId, users, lockDate = false } = props;
+  const { id, date, quantity = 1, userId, users, lockDate = false, decreaseDelaySeconds } = props;
   const isNew = id === undefined;
 
   const t = useTranslations('pages.beerLog');
@@ -125,6 +127,7 @@ export function BeerLogForm(props: Props) {
         open={showDecreaseDialog}
         onConfirm={handleDecreaseConfirm}
         onCancel={handleDecreaseCancel}
+        delaySeconds={decreaseDelaySeconds}
       />
 
       <Card>

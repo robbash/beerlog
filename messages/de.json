@@ -111,7 +111,8 @@
           "title": "Letzte Warnung!",
           "description": "Das ist deine letzte Chance. Wenn du jetzt verringerst, gibt es kein Zurück. Bist du dir absolut, positiv, 100% sicher?",
           "confirm": "Doch abbrechen",
-          "cancel": "Ja, verringern"
+          "cancel": "Ja, verringern",
+          "waiting": "Ja, verringern ({seconds}s)"
         }
       }
     },

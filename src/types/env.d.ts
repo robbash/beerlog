@@ -32,5 +32,8 @@ declare namespace NodeJS {
     LOG_REMINDER_MAX_COUNT?: string;
     /** Hour of day (0-23, Europe/Berlin) the first reminder may go out. Defaults to 8. */
     LOG_REMINDER_FIRST_HOUR?: string;
+
+    /** Seconds the last step of the decrease dialog stays locked. 0 disables it. Defaults to 30. */
+    DECREASE_CONFIRM_DELAY_SECONDS?: string;
   }
 }

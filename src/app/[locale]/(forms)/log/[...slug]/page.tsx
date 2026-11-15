@@ -13,6 +13,7 @@ import { User } from '@prisma/client';
 import { redirect } from 'next/navigation';
 import { format } from 'date-fns';
 import { getLocale } from 'next-intl/server';
+import { parseDecreaseDelaySeconds } from '@/lib/shared/decrease-confirmation';
 
 interface Props {
   params: Promise<{ slug?: string[] }>;
@@ -52,8 +53,16 @@ export default async function Page({ params }: Props) {
     where: date ? { date, userId } : { id },
   });
 
+  // Read here rather than in the dialog: a NEXT_PUBLIC_ variable would be
+  // baked in at build time and could not be changed per deployment.
+  const decreaseDelaySeconds = parseDecreaseDelaySeconds(
+    process.env.DECREASE_CONFIRM_DELAY_SECONDS,
+  );
+
   if (beerlog) {
-    return <BeerLogForm {...beerlog} lockDate={id > 0} />;
+    return (
+      <BeerLogForm {...beerlog} lockDate={id > 0} decreaseDelaySeconds={decreaseDelaySeconds} />
+    );
   }
 
   let users: User[] | undefined = undefined;
@@ -61,5 +70,12 @@ export default async function Page({ params }: Props) {
     users = await prisma.user.findMany({ orderBy: [{ firstName: 'desc' }, { lastName: 'desc' }] });
   }
 
-  return <BeerLogForm date={date} users={users} userId={userId} />;
+  return (
+    <BeerLogForm
+      date={date}
+      users={users}
+      userId={userId}
+      decreaseDelaySeconds={decreaseDelaySeconds}
+    />
+  );
 }
