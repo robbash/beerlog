@@ -185,11 +185,15 @@
         "clear": "Auswahl aufheben",
         "empty": "Für dieses Datum haben schon alle etwas eingetragen.",
         "submit": "Nerven starten",
-        "success": "Kampagne gestartet — {count} Personen hinzugefügt",
+        "success": "Kampagne gestartet — {count, plural, =1 {# Person} other {# Personen}} hinzugefügt",
         "noSelection": "Wähle mindestens eine Person aus.",
         "error": {
           "title": "Fehler"
-        }
+        },
+        "extendingTitle": "Leute hinzufügen",
+        "extendingHint": "Weitere Leute zu {name} hinzufügen. Wer schon dabei ist, behält seinen Erinnerungsverlauf.",
+        "extendingSubmit": "Zur Kampagne hinzufügen",
+        "extendingSuccess": "{count, plural, =1 {# Person} other {# Personen}} zur Kampagne hinzugefügt"
       },
       "table": {
         "caption": "Alle Erinnerungs-Kampagnen.",
@@ -207,7 +211,8 @@
         "actions": {
           "stop": "Stoppen",
           "resume": "Fortsetzen",
-          "delete": "Entfernen"
+          "delete": "Entfernen",
+          "addPeople": "Leute hinzufügen"
         },
         "empty": "Noch keine Erinnerungs-Kampagnen.",
         "confirmDelete": {

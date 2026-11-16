@@ -437,3 +437,74 @@ describe('first reminder scheduling', () => {
     expect(target?.nextRunAt.toISOString()).toBe(nextMorning);
   });
 });
+
+describe('extending an existing campaign', () => {
+  afterEach(async () => {
+    await resetDatabase();
+    vi.clearAllMocks();
+  });
+
+  async function startWithLabel(userIds: number[], actorId: number) {
+    return createLogReminder({ date: eventDate, label: 'Autumn party', userIds, actorId });
+  }
+
+  it('keeps the label when more people are added without one', async () => {
+    const actor = await createUser({ role: 'ADMIN' });
+    const first = await createUser();
+    const second = await createUser();
+
+    await startWithLabel([first.id], actor.id);
+    await createLogReminder({ date: eventDate, userIds: [second.id], actorId: actor.id });
+
+    const reminder = await prisma.logReminder.findUnique({ where: { date: eventDate } });
+
+    expect(reminder?.label).toBe('Autumn party');
+  });
+
+  it('still updates the label when a new one is given', async () => {
+    const actor = await createUser({ role: 'ADMIN' });
+    const user = await createUser();
+
+    await startWithLabel([user.id], actor.id);
+    await createLogReminder({
+      date: eventDate,
+      label: 'Renamed',
+      userIds: [user.id],
+      actorId: actor.id,
+    });
+
+    const reminder = await prisma.logReminder.findUnique({ where: { date: eventDate } });
+
+    expect(reminder?.label).toBe('Renamed');
+  });
+
+  it('reactivates a stopped campaign when people are added', async () => {
+    const actor = await createUser({ role: 'ADMIN' });
+    const first = await createUser();
+    const second = await createUser();
+
+    const { reminder } = await startWithLabel([first.id], actor.id);
+    await prisma.logReminder.update({ where: { id: reminder.id }, data: { active: false } });
+
+    await createLogReminder({ date: eventDate, userIds: [second.id], actorId: actor.id });
+
+    const updated = await prisma.logReminder.findUnique({ where: { id: reminder.id } });
+
+    expect(updated?.active).toBe(true);
+  });
+
+  it('does not offer people who are already in the campaign', async () => {
+    const actor = await createUser({ role: 'ADMIN' });
+    const included = await createUser({ firstName: 'Included' });
+    const missing = await createUser({ firstName: 'Missing' });
+
+    await startWithLabel([included.id], actor.id);
+
+    const candidates = await getReminderCandidates(eventDate);
+    const offered = candidates.map((candidate) => candidate.userId);
+
+    // The actor is an approved user too, so only check who is and is not there.
+    expect(offered).not.toContain(included.id);
+    expect(offered).toContain(missing.id);
+  });
+});

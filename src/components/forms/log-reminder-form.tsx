@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useState, useTransition } from 'react';
+import { FormEvent, useEffect, useRef, useState, useTransition } from 'react';
 import { format } from 'date-fns';
 import { AlertCircleIcon, Bell, LoaderCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -14,17 +14,45 @@ import { dateFormat } from '@/lib/constants';
 import { loadReminderCandidates, startLogReminder } from '@/app/actions/log-reminder';
 import type { ReminderCandidate } from '@/lib/server/log-reminders';
 
-export function LogReminderForm() {
+interface Props {
+  /** Set when extending an existing campaign; the form opens on that date. */
+  initialDate?: string;
+  initialLabel?: string | null;
+  /** Called after people were added, so the campaign list can catch up. */
+  onSaved?: () => void;
+}
+
+export function LogReminderForm({ initialDate = '', initialLabel = '', onSaved }: Props) {
   const t = useTranslations('pages.reminders.form');
 
-  const [date, setDate] = useState<string>('');
-  const [label, setLabel] = useState<string>('');
+  // Mounted fresh for each campaign being extended (see the key in
+  // RemindersPanel), so the initial values can seed state directly.
+  const extending = initialDate !== '';
+  const [date, setDate] = useState<string>(initialDate);
+  const [label, setLabel] = useState<string>(initialLabel ?? '');
+  const cardRef = useRef<HTMLDivElement>(null);
   const [candidates, setCandidates] = useState<ReminderCandidate[]>([]);
   const [selected, setSelected] = useState<number[]>([]);
   const [isLoadingCandidates, startLoading] = useTransition();
   const [isSubmitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!initialDate) return;
+
+    cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    let cancelled = false;
+
+    loadReminderCandidates(initialDate).then((loaded) => {
+      if (!cancelled) setCandidates(loaded);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialDate]);
 
   function onDateSelected(picked: Date) {
     const next = format(picked, dateFormat);
@@ -69,9 +97,12 @@ export function LogReminderForm() {
         throw new Error(result.formError || 'Failed to start');
       }
 
-      setSuccess(t('success', { count: result.addedCount ?? 0 }));
+      const count = result.addedCount ?? 0;
+
+      setSuccess(extending ? t('extendingSuccess', { count }) : t('success', { count }));
       setCandidates(candidates.filter((candidate) => !selected.includes(candidate.userId)));
       setSelected([]);
+      onSaved?.();
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -95,17 +126,25 @@ export function LogReminderForm() {
         </Alert>
       )}
 
-      <Card>
+      <Card ref={cardRef}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bell className="size-5" />
-            {t('title')}
+            {extending ? t('extendingTitle') : t('title')}
           </CardTitle>
+          {extending && (
+            <p className="text-muted-foreground text-sm">
+              {t('extendingHint', { name: initialLabel || initialDate })}
+            </p>
+          )}
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3">
             <Label>{t('date')}</Label>
-            <DatePicker onSelect={onDateSelected} />
+            <DatePicker
+              onSelect={onDateSelected}
+              defaultValue={initialDate ? new Date(initialDate) : undefined}
+            />
           </div>
 
           <div className="grid gap-3">
@@ -173,7 +212,7 @@ export function LogReminderForm() {
 
       <Button type="submit" className="w-full" disabled={isSubmitting || !selected.length}>
         {isSubmitting && <LoaderCircle className="animate-spin" />}
-        {t('submit')}
+        {extending ? t('extendingSubmit') : t('submit')}
       </Button>
     </form>
   );

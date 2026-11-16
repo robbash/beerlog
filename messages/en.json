@@ -185,11 +185,15 @@
         "clear": "Clear selection",
         "empty": "Everybody has already logged a drink for this date.",
         "submit": "Start nagging",
-        "success": "Campaign started — {count} people added",
+        "success": "Campaign started — {count, plural, =1 {# person} other {# people}} added",
         "noSelection": "Pick at least one person.",
         "error": {
           "title": "Error"
-        }
+        },
+        "extendingTitle": "Add people",
+        "extendingHint": "Adding more people to {name}. Everyone already in it keeps their reminder history.",
+        "extendingSubmit": "Add to campaign",
+        "extendingSuccess": "{count, plural, =1 {# person} other {# people}} added to the campaign"
       },
       "table": {
         "caption": "All reminder campaigns.",
@@ -207,7 +211,8 @@
         "actions": {
           "stop": "Stop",
           "resume": "Resume",
-          "delete": "Delete"
+          "delete": "Delete",
+          "addPeople": "Add people"
         },
         "empty": "No reminder campaigns yet.",
         "confirmDelete": {

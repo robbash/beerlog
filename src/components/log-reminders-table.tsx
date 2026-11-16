@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { format } from 'date-fns';
-import { Bell, BellOff, EllipsisVertical, Trash2 } from 'lucide-react';
+import { Bell, BellOff, EllipsisVertical, Trash2, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {
   Table,
@@ -46,6 +46,8 @@ export interface ReminderCampaign {
 
 interface Props {
   campaigns: ReminderCampaign[];
+  /** Opens the form above on this campaign, to add more people to it. */
+  onAddPeople?: (campaign: ReminderCampaign) => void;
 }
 
 export function LogRemindersTable(props: Props) {
@@ -112,6 +114,12 @@ export function LogRemindersTable(props: Props) {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="w-48" align="end">
                     <DropdownMenuGroup>
+                      {props.onAddPeople && (
+                        <DropdownMenuItem onClick={() => props.onAddPeople?.(campaign)}>
+                          <UserPlus /> {t('actions.addPeople')}
+                        </DropdownMenuItem>
+                      )}
+
                       {campaign.active ? (
                         <DropdownMenuItem onClick={() => handleActiveToggle(campaign.id, false)}>
                           <BellOff /> {t('actions.stop')}

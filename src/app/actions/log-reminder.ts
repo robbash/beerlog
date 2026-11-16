@@ -63,7 +63,9 @@ export async function startLogReminder(formData: StartReminderFormData): Promise
   try {
     const { addedCount } = await createLogReminder({
       date: parsed.data.date,
-      label: parsed.data.label || null,
+      // Undefined rather than null: an empty label here means "not given",
+      // which must not wipe the label of a campaign being extended.
+      label: parsed.data.label || undefined,
       userIds: parsed.data.userIds,
       actorId: +actor.id,
     });

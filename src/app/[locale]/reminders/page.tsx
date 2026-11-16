@@ -7,8 +7,7 @@ import {
   getLogReminderMaxCount,
   getLogReminders,
 } from '@/lib/server/log-reminders';
-import { LogReminderForm } from '@/components/forms/log-reminder-form';
-import { LogRemindersTable } from '@/components/log-reminders-table';
+import { RemindersPanel } from '@/components/reminders-panel';
 
 export default async function Page() {
   const session = await auth();
@@ -43,9 +42,7 @@ export default async function Page() {
         </p>
       </div>
 
-      <LogReminderForm />
-
-      <LogRemindersTable campaigns={campaigns} />
+      <RemindersPanel campaigns={campaigns} />
     </div>
   );
 }

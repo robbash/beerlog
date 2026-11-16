@@ -68,7 +68,8 @@ export interface ReminderCandidate {
 
 /**
  * Everyone who could plausibly owe a log for `date`: approved users without a
- * BeerLog on that date, most frequent attendee first.
+ * BeerLog on that date and not already in its campaign, most frequent attendee
+ * first.
  *
  * The ranking is a convenience for the admin picking attendees — the people who
  * show up every time are the ones most likely to have been there again.
@@ -79,16 +80,29 @@ export async function getReminderCandidates(
 ): Promise<ReminderCandidate[]> {
   const since = format(subMonths(now, LogReminderDefaults.rankingMonths), dateFormat);
 
-  const [users, alreadyLogged, recentLogs] = await Promise.all([
+  const [users, alreadyLogged, recentLogs, reminder] = await Promise.all([
     prisma.user.findMany({
       where: { approved: true },
       select: { id: true, firstName: true, lastName: true, email: true },
     }),
     prisma.beerLog.findMany({ where: { date }, select: { userId: true } }),
     prisma.beerLog.findMany({ where: { date: { gte: since } }, select: { userId: true } }),
+    prisma.logReminder.findUnique({ where: { date }, select: { id: true } }),
   ]);
 
-  const loggedUserIds = new Set(alreadyLogged.map((log) => log.userId));
+  const existing = reminder
+    ? await prisma.logReminderTarget.findMany({
+        where: { reminderId: reminder.id },
+        select: { userId: true },
+      })
+    : [];
+
+  // Already logged, or already being nagged for this date: either way there is
+  // nothing to add them to.
+  const loggedUserIds = new Set([
+    ...alreadyLogged.map((log) => log.userId),
+    ...existing.map((target) => target.userId),
+  ]);
 
   const counts = new Map<number, number>();
   for (const log of recentLogs) {
@@ -125,6 +139,7 @@ export async function createLogReminder({
   now = new Date(),
 }: {
   date: string;
+  /** Omit to leave an existing campaign's label untouched; null clears it. */
   label?: string | null;
   userIds: number[];
   actorId: number;
@@ -133,7 +148,9 @@ export async function createLogReminder({
   const reminder = await prisma.logReminder.upsert({
     where: { date },
     create: { date, label: label ?? null, createdById: actorId, active: true },
-    update: { label: label ?? null, active: true },
+    // Adding people to a campaign must not erase what it was called, so an
+    // omitted label leaves the stored one alone.
+    update: { active: true, ...(label === undefined ? {} : { label }) },
   });
 
   const existing = await prisma.logReminderTarget.findMany({
