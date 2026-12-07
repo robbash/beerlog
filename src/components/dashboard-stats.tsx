@@ -11,7 +11,7 @@ import { getBeerPriceCents } from '@/lib/server/settings';
 import { Constants } from '@/lib/constants';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import Image from 'next/image';
+import { BeerlogIcon } from '@/components/beerlog-icon';
 import { Button } from '@/components/ui/button';
 
 interface Props {
@@ -196,11 +196,9 @@ export async function DashboardStats(props: Props) {
               >
                 <div className="relative">
                   <div className="absolute inset-0 rounded-full bg-amber-400/20 blur-xl transition-colors group-hover:bg-amber-400/30" />
-                  <Image
-                    src="/beerlog-icon.png"
+                  <BeerlogIcon
                     alt="Add drink"
-                    width={64}
-                    height={64}
+                    size={64}
                     className="relative drop-shadow-lg transition-transform duration-200 group-hover:scale-110"
                   />
                 </div>

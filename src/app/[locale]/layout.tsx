@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Metadata, Viewport } from 'next';
 import { Globals, Roles } from '@/lib/constants';
 import { getTranslations } from 'next-intl/server';
-import Image from 'next/image';
+import { BeerlogIcon } from '@/components/beerlog-icon';
 import { Toaster } from '@/components/ui/sonner';
 import { LanguageSelector } from '@/components/language-selector';
 import { MobileNav } from '@/components/mobile-nav';
@@ -48,13 +48,7 @@ export default async function Layout({
           <header className="border-b bg-gray-100">
             <div className="container m-auto flex h-14 items-center justify-between px-3">
               <Link href={`/${locale}`} className="flex gap-2 font-semibold">
-                <Image
-                  unoptimized
-                  src="/beerlog-icon.png"
-                  alt={Globals.title}
-                  height={24}
-                  width={24}
-                />
+                <BeerlogIcon unoptimized alt={Globals.title} size={24} />
                 <span>{Globals.title}</span>
               </Link>
               <nav>

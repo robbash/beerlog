@@ -3,15 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-
-function isChristmasSeason(): boolean {
-  const now = new Date();
-  const month = now.getMonth(); // 0-indexed, so December is 11
-  const day = now.getDate();
-
-  // December 1st through December 26th
-  return month === 11 && day >= 1 && day <= 26;
-}
+import { isChristmasSeason } from '@/lib/shared/season';
 
 type Mode = 'christmas' | 'summerGames' | 'default';
 
